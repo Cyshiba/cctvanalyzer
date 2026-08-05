@@ -1,0 +1,61 @@
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+pydantic==2.5.3
+pydantic-settings==2.1.0
+sqlalchemy==2.0.25
+alembic==1.13.1
+psycopg2-binary==2.9.9
+redis==5.0.1
+celery==5.3.6
+flower==2.0.1
+
+# AI & ML
+openai==1.10.0
+google-generativeai==0.3.2
+groq==0.4.2
+requests==2.31.0
+
+# Video Processing
+opencv-python-headless==4.9.0.80
+ffmpeg-python==0.2.0
+pillow==10.2.0
+imageio==2.33.1
+imageio-ffmpeg==0.4.9
+
+# Image Processing
+scikit-image==0.22.0
+numpy==1.26.3
+torch==2.2.0
+torchvision==0.17.0
+
+# OCR
+easyocr==1.7.1
+pytesseract==0.3.10
+
+# Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.1.2
+pyotp==2.9.0
+
+# Storage
+boto3==1.34.34
+minio==7.2.3
+
+# Payments
+stripe==7.10.0
+razorpay==1.4.1
+
+# Utilities
+httpx==0.26.0
+aiofiles==23.2.1
+python-dotenv==1.0.0
+loguru==0.7.2
+tenacity==8.2.3
+hashlib-compat==1.0.2
+
+# Testing
+pytest==7.4.4
+pytest-asyncio==0.23.3
+httpx==0.26.0
