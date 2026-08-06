@@ -1,10 +1,46 @@
+```
+# Dependencies
 node_modules/
-.next/
-dist/
+.venv/
+venv/
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Build artifacts
+dist/
+build/
+target/
+*.egg-info/
+
+# Environment variables
 .env
-storage/originals/*
-storage/enhanced/*
-storage/thumbnails/*
-!storage/**/.gitkeep
+.env.local
+.env.*
+
+# IDE specific
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Coverage reports
+coverage/
+htmlcov/
+.coverage
+
+# Python specific
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+```
