@@ -1,0 +1,67 @@
+{%- comment -%}
+  Product Card Snippet - Reusable product card for collections and recommendations
+  Parameters:
+    - product: Product object
+    - show_vendor: Show product vendor (default: false)
+    - show_rating: Show rating if available (default: false)
+    - image_ratio: Image aspect ratio (default: square)
+    - show_sale_badge: Show sale badge (default: true)
+    - show_sold_out_badge: Show sold out badge (default: true)
+    - class: Additional CSS classes
+{%- endcomment -%}
+
+{% assign card_class = class | default: '' %}
+{% assign show_vendor_flag = show_vendor | default: false %}
+{% assign show_rating_flag = show_rating | default: false %}
+{% assign show_sale_flag = show_sale_badge | default: true %}
+{% assign show_sold_out_flag = show_sold_out_badge | default: true %}
+{% assign ratio_class = image_ratio | default: 'square' %}
+
+<div class="d2c-product-card {{ card_class }}" data-product-card>
+  {%- comment -%} Badges {%- endcomment -%}
+  <div class="d2c-product-card__badges">
+    {% if show_sold_out_flag and product.available == false %}
+      {% render 'badge', text: 'products.product.sold_out' | t, type: 'sold-out' %}
+    {% elsif show_sale_flag and product.compare_at_price > product.price %}
+      {% assign savings = product.compare_at_price | minus: product.price %}
+      {% assign savings_percent = savings | times: 100.0 | divided_by: product.compare_at_price | round %}
+      {% render 'badge', text: '-' | append: savings_percent | append: '%', type: 'discount' %}
+    {% endif %}
+  </div>
+  
+  {%- comment -%} Image {%- endcomment -%}
+  <a href="{{ product.url }}" class="d2c-product-card__image-wrapper" aria-label="{{ product.title }}">
+    {% if product.featured_media %}
+      {% render 'image',
+        image: product.featured_media,
+        loading: 'lazy',
+        class: 'd2c-product-card__image d2c-product-card__image--' | append: ratio_class,
+        alt: product.featured_media.alt
+      %}
+    {% else %}
+      {% render 'image', placeholder: true, class: 'd2c-product-card__image d2c-product-card__image--' | append: ratio_class %}
+    {% endif %}
+  </a>
+  
+  {%- comment -%} Info {%- endcomment -%}
+  <div class="d2c-product-card__info">
+    {% if show_vendor_flag and product.vendor != blank %}
+      <span class="d2c-product-card__vendor">{{ product.vendor }}</span>
+    {% endif %}
+    
+    <h3 class="d2c-product-card__title">
+      <a href="{{ product.url }}">{{ product.title }}</a>
+    </h3>
+    
+    {% if show_rating_flag and product.metafields.reviews.rating.value != blank %}
+      {% render 'rating',
+        rating: product.metafields.reviews.rating.value,
+        count: product.metafields.reviews.rating_count.value
+      %}
+    {% endif %}
+    
+    <div class="d2c-product-card__price">
+      {% render 'price', product: product, show_compare_at: true, show_sale_badge: false %}
+    </div>
+  </div>
+</div>

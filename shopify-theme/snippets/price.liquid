@@ -1,0 +1,50 @@
+{%- comment -%}
+  Price Snippet - Reusable price rendering with sale logic
+  Parameters:
+    - product: Product object OR variant object
+    - variant: Specific variant (optional, overrides product.selected_or_first_available_variant)
+    - show_compare_at: Show compare-at price if available (default: true)
+    - class: Additional CSS classes
+    - show_sale_badge: Show sale badge (default: false)
+{%- endcomment -%}
+
+{% assign target_variant = variant | default: product.selected_or_first_available_variant %}
+{% assign price_class = class | default: '' %}
+{% assign show_compare = show_compare_at | default: true %}
+
+{% if target_variant %}
+  <div class="d2c-price {{ price_class }}" data-price-wrapper>
+    {% if target_variant.compare_at_price > target_variant.price %}
+      {% if show_compare %}
+        <span class="d2c-price__compare" data-compare-price>
+          <span class="visually-hidden">{{ 'products.product.regular_price' | t }}: </span>
+          {{ target_variant.compare_at_price | money }}
+        </span>
+      {% endif %}
+      
+      <span class="d2c-price__sale" data-sale-price>
+        {% if show_sale_badge %}
+          <span class="d2c-badge d2c-badge--sale">{{ 'products.product.sale' | t }}</span>
+        {% endif %}
+        <span class="visually-hidden">{{ 'products.product.sale_price' | t }}: </span>
+        {{ target_variant.price | money }}
+      </span>
+      
+      {% if show_sale_badge %}
+        {% assign savings = target_variant.compare_at_price | minus: target_variant.price %}
+        {% assign savings_percent = savings | times: 100.0 | divided_by: target_variant.compare_at_price | round %}
+        <span class="d2c-badge d2c-badge--discount">-{{ savings_percent }}%</span>
+      {% endif %}
+    {% else %}
+      <span class="d2c-price__regular" data-regular-price>
+        {{ target_variant.price | money }}
+      </span>
+    {% endif %}
+    
+    {% if product.price_min != product.price_max %}
+      <span class="d2c-price__range" data-price-range>
+        {{ product.price_min | money }} - {{ product.price_max | money }}
+      </span>
+    {% endif %}
+  </div>
+{% endif %}

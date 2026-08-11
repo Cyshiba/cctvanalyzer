@@ -1,0 +1,81 @@
+{%- comment -%}
+  Share Snippet - Product sharing functionality
+  
+  Parameters:
+    - product: Product object
+    - enable_native_share: Use native share API where available (default: true)
+{%- endcomment -%}
+
+{% assign use_native_share = enable_native_share | default: true %}
+{% assign share_url = product.url | prepend: request.origin %}
+{% assign share_title = product.title | escape %}
+
+<div class="d2c-share" data-share>
+  <button
+    type="button"
+    class="d2c-share__button"
+    data-share-trigger
+    aria-label="{{ 'product.share' | t }}"
+    aria-haspopup="dialog"
+  >
+    {% render 'icon', name: 'share', width: 20, height: 20 %}
+    <span>{{ 'product.share' | t }}</span>
+  </button>
+  
+  <div class="d2c-share__dropdown" data-share-dropdown style="display:none" role="dialog" aria-modal="true">
+    <h3 class="d2c-share__title">{{ 'product.share' | t }}</h3>
+    
+    {%- comment -} Native share button (mobile) {%- endcomment -%}
+    {% if use_native_share %}
+      <button type="button" class="d2c-share__option" data-native-share>
+        {% render 'icon', name: 'menu', width: 18, height: 18 %}
+        <span>{{ 'product.share_more' | t }}</span>
+      </button>
+    {% endif %}
+    
+    {%- comment -} Copy link {%- endcomment -%}
+    <button type="button" class="d2c-share__option" data-copy-link>
+      {% render 'icon', name: 'check', width: 18, height: 18 %}
+      <span>{{ 'product.copy_link' | t }}</span>
+    </button>
+    
+    {%- comment -} Social sharing links {%- endcomment -%}
+    <a
+      href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="d2c-share__option d2c-share__option--facebook"
+      aria-label="{{ 'product.share_on_facebook' | t }}"
+    >
+      <span>Facebook</span>
+    </a>
+    
+    <a
+      href="https://twitter.com/intent/tweet?url={{ share_url }}&text={{ share_title }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="d2c-share__option d2c-share__option--twitter"
+      aria-label="{{ 'product.share_on_twitter' | t }}"
+    >
+      <span>Twitter</span>
+    </a>
+    
+    <a
+      href="https://pinterest.com/pin/create/button/?url={{ share_url }}&media={{ product.featured_media | image_url: width: 1024 }}&description={{ share_title }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="d2c-share__option d2c-share__option--pinterest"
+      aria-label="{{ 'product.share_on_pinterest' | t }}"
+    >
+      <span>Pinterest</span>
+    </a>
+    
+    {%- comment -} Hidden input for URL copying {%- endcomment -%}
+    <input type="hidden" value="{{ share_url }}" data-share-url>
+  </div>
+  
+  {%- comment -} Success message {%- endcomment -%}
+  <span class="d2c-share__success" data-share-success style="display:none">
+    {{ 'product.link_copied' | t }}
+  </span>
+</div>

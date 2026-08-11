@@ -1,0 +1,149 @@
+{%- comment -%}
+  Variant Picker Snippet - Robust Shopify-compatible variant selection
+  
+  Supports:
+  - Dropdown, buttons, and swatches
+  - Multiple options (not just color/size)
+  - Variant availability detection
+  - Disabled unavailable combinations
+  - Color swatch auto-detection
+  
+  Parameters:
+    - product: Product object
+    - block: Section block object
+    - picker_type: dropdown, buttons, swatches
+{%- endcomment -%}
+
+{% assign picker_style = picker_type | default: 'buttons' %}
+{% assign has_variants = product.variants.size | greater_than: 1 %}
+{% assign current_variant = product.selected_or_first_available_variant %}
+
+{% if has_variants %}
+  <div class="d2c-variant-picker" data-variant-picker data-product-id="{{ product.id }}">
+    
+    {%- comment -%} Store variant data for JavaScript {%- endcomment -%}
+    <script type="application/json" data-variant-data>
+      {{ product.variants | json }}
+    </script>
+    
+    {%- comment -%} Store option data {%- endcomment -%}
+    <script type="application/json" data-option-data>
+      {
+        "productVariants": {{ product.variants | map: 'id' | json }},
+        "optionNames": {{ product.options_with_values | map: 'name' | json }},
+        "optionValues": {{ product.options_with_values | map: 'values' | json }},
+        "selectedOptions": {{ current_variant.selected_options | json }}
+      }
+    </script>
+    
+    {% for option in product.options_with_values %}
+      {% assign option_index = forloop.index0 %}
+      {% assign option_name = option.name | handleize %}
+      
+      <div class="d2c-variant-picker__option" data-option-index="{{ option_index }}">
+        
+        <label class="d2c-variant-picker__label" for="Option-{{ option_index }}">
+          {{ option.name }}
+          <span class="d2c-variant-picker__selected-value" data-selected-value></span>
+        </label>
+        
+        {%- comment -%} Determine if this is a color option {%- endcomment -%}
+        {% assign is_color_option = false %}
+        {% if option.name == 'Color' or option.name == 'Colour' %}
+          {% assign is_color_option = true %}
+        {% endif %}
+        
+        {%- comment -} Dropdown Style {%-endcomment-}
+        {% if picker_style == 'dropdown' %}
+          <select
+            id="Option-{{ option_index }}"
+            class="d2c-variant-picker__select"
+            data-option-select
+            data-option-index="{{ option_index }}"
+            data-option-name="{{ option.name }}"
+          >
+            {% for value in option.values %}
+              <option
+                value="{{ value | escape }}"
+                {% if option.selected_value == value %}selected{% endif %}
+                data-available="true"
+              >
+                {{ value }}
+              </option>
+            {% endfor %}
+          </select>
+        
+        {%- comment -} Button/Swatch Style {%-endcomment-}
+        {% else %}
+          <div class="d2c-variant-picker__buttons" role="radiogroup" aria-label="{{ option.name }}">
+            {% for value in option.values %}
+              {% assign value_id = 'Option' | append: option_index | append: '-' | append: forloop.index0 %}
+              
+              {%- comment -} Check if this combination is available {%- endcomment -%}
+              {% assign is_available = false %}
+              {% for variant in product.variants %}
+                {% if variant.available and variant.options[option_index] == value %}
+                  {% assign is_available = true %}
+                  {% break %}
+                {% endif %}
+              {% endfor %}
+              
+              {%- comment -} Determine button type {%- endcomment -%}
+              {% assign button_type = 'button' %}
+              {% if is_color_option and picker_style == 'swatches' %}
+                {% assign button_type = 'swatch' %}
+              {% elsif is_color_option %}
+                {% assign button_type = 'swatch' %}
+              {% endif %}
+              
+              <button
+                type="button"
+                id="{{ value_id }}"
+                class="d2c-variant-picker__button
+                  {% if option.selected_value == value %} d2c-variant-picker__button--active{% endif %}
+                  {% unless is_available %} d2c-variant-picker__button--unavailable{% endunless %}"
+                data-option-button
+                data-option-index="{{ option_index }}"
+                data-option-name="{{ option.name }}"
+                data-value="{{ value | escape }}"
+                data-available="{{ is_available }}"
+                aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                {% unless is_available %}disabled aria-disabled="true"{% endunless %}
+                tabindex="{% if is_available %}0{% else %}-1{% endif %}"
+              >
+                {% if button_type == 'swatch' %}
+                  {%- comment -} Color swatch {%- endcomment -%}
+                  <span 
+                    class="d2c-variant-picker__swatch"
+                    style="background-color: {{ value | handle }}; background-image: url('{{ value | handle }}.svg');"
+                    data-swatch-color="{{ value | handle }}"
+                  ></span>
+                  <span class="d2c-variant-picker__swatch-label">{{ value }}</span>
+                {% else %}
+                  {%- comment -} Text button {%- endcomment -%}
+                  <span>{{ value }}</span>
+                {% endif %}
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+        
+        {%- comment -} Unavailable option message {%- endcomment -%}
+        <p class="d2c-variant-picker__unavailable-message" data-unavailable-message style="display:none">
+          {{ 'products.product.unavailable' | t }}
+        </p>
+      </div>
+    {% endfor %}
+    
+    {%- comment -} Hidden input for form submission {%- endcomment -}
+    <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id-input>
+    
+    {%- comment -} Variant info display {%- endcomment -%}
+    {% if current_variant.sku != blank %}
+      <div class="d2c-variant-picker__sku" data-variant-sku>
+        <span class="d2c-variant-picker__sku-label">{{ 'products.product.sku' | t }}:</span>
+        <span class="d2c-variant-picker__sku-value">{{ current_variant.sku }}</span>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}

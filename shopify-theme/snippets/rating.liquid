@@ -1,0 +1,50 @@
+{%- comment -%}
+  Rating Snippet - Display product ratings
+  Parameters:
+    - rating: Rating value (0-5)
+    - count: Number of reviews (optional)
+    - show_count: Show review count (default: true)
+    - class: Additional CSS classes
+    - accessible: Enable accessible labels (default: true)
+{%- endcomment -%}
+
+{% assign rating_value = rating | default: 0 %}
+{% assign rating_count = count | default: 0 %}
+{% assign show_count_flag = show_count | default: true %}
+{% assign is_accessible = accessible | default: true %}
+{% assign rating_class = class | default: '' %}
+
+{% comment %} Calculate full and half stars {% endcomment %}
+{% assign full_stars = rating_value | floor %}
+{% assign decimal_part = rating_value | minus: full_stars %}
+{% assign has_half_star = false %}
+{% if decimal_part >= 0.25 and decimal_part < 0.75 %}
+  {% assign has_half_star = true %}
+{% elsif decimal_part >= 0.75 %}
+  {% assign full_stars = full_stars | plus: 1 %}
+{% endif %}
+
+{% if rating_value > 0 %}
+  <div class="d2c-rating {{ rating_class }}" 
+       {% if is_accessible %}
+       role="img" 
+       aria-label="{{ 'products.product.rating' | t: rating: rating_value, count: rating_count }}"
+       {% endif %}>
+    
+    <div class="d2c-rating__stars" aria-hidden="true">
+      {% for i in (1..5) %}
+        {% if i <= full_stars and has_half_star == false %}
+          <span class="d2c-rating__star d2c-rating__star--full">★</span>
+        {% elsif i == full_stars | plus: 1 and has_half_star %}
+          <span class="d2c-rating__star d2c-rating__star--half">★</span>
+        {% else %}
+          <span class="d2c-rating__star d2c-rating__star--empty">☆</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+    
+    {% if show_count_flag and rating_count > 0 %}
+      <span class="d2c-rating__count">({{ rating_count }})</span>
+    {% endif %}
+  </div>
+{% endif %}

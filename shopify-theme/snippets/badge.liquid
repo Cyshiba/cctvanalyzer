@@ -1,0 +1,21 @@
+{%- comment -%}
+  Badge Snippet - Reusable badge component
+  Parameters:
+    - text: Badge text
+    - type: Badge type (sale, new, sold-out, discount, custom)
+    - class: Additional CSS classes
+    - icon: Optional icon name
+{%- endcomment -%}
+
+{% assign badge_type = type | default: 'custom' %}
+{% assign badge_class = class | default: '' %}
+{% assign badge_icon = icon | default: '' %}
+
+{% if text %}
+  <span class="d2c-badge d2c-badge--{{ badge_type }} {{ badge_class }}">
+    {% if badge_icon %}
+      {% render 'icon', name: badge_icon, class: 'd2c-badge__icon' %}
+    {% endif %}
+    {{ text }}
+  </span>
+{% endif %}

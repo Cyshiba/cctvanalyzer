@@ -1,0 +1,38 @@
+{
+  "cart": {
+    "add_to_cart": "Add to cart",
+    "adding": "Adding...",
+    "added": "Added",
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable"
+  },
+  "product": {
+    "quantity": "Quantity",
+    "increase_quantity": "Increase quantity",
+    "decrease_quantity": "Decrease quantity",
+    "select_option": "Select option",
+    "previous_image": "Previous image",
+    "next_image": "Next image",
+    "close_gallery": "Close gallery",
+    "share": "Share",
+    "copy_link": "Copy link",
+    "link_copied": "Link copied",
+    "shipping": "Shipping",
+    "returns": "Returns",
+    "read_more": "Read more",
+    "read_less": "Read less"
+  },
+  "accessibility": {
+    "skip_to_content": "Skip to content",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "expanded": "Expanded",
+    "collapsed": "Collapsed"
+  },
+  "general": {
+    "free_shipping": "Free shipping",
+    "secure_checkout": "Secure checkout",
+    "easy_returns": "Easy returns",
+    "money_back_guarantee": "Money-back guarantee"
+  }
+}
