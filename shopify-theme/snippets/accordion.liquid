@@ -1,0 +1,52 @@
+{%- comment -%}
+  Accordion Snippet - Accessible collapsible content block
+  
+  Parameters:
+    - heading: Accordion heading
+    - content: Accordion content (HTML/richtext)
+    - icon: Icon name (chevron-down, plus, info)
+    - open_by_default: Start expanded (default: false)
+    - id: Unique identifier (auto-generated if not provided)
+{%- endcomment -%}
+
+{% assign accordion_id = id | default: 'accordion-' | append: forloop.index | append: '-' | append: heading | handle %}
+{% assign is_open = open_by_default | default: false %}
+{% assign accordion_icon = icon | default: 'chevron-down' %}
+
+<div class="d2c-accordion" data-accordion>
+  <div class="d2c-accordion__item">
+    
+    <button
+      type="button"
+      class="d2c-accordion__trigger"
+      aria-expanded="{% if is_open %}true{% else %}false{% endif %}"
+      aria-controls="{{ accordion_id }}-content"
+      id="{{ accordion_id }}-trigger"
+      data-accordion-trigger
+    >
+      <span class="d2c-accordion__heading">{{ heading }}</span>
+      <span class="d2c-accordion__icon" aria-hidden="true">
+        {% if accordion_icon == 'plus' %}
+          {% render 'icon', name: 'plus', width: 20, height: 20 %}
+        {% elsif accordion_icon == 'info' %}
+          {% render 'icon', name: 'info', width: 20, height: 20 %}
+        {% else %}
+          {% render 'icon', name: 'chevron-down', width: 20, height: 20 %}
+        {% endif %}
+      </span>
+    </button>
+    
+    <div
+      id="{{ accordion_id }}-content"
+      class="d2c-accordion__content-wrapper"
+      role="region"
+      aria-labelledby="{{ accordion_id }}-trigger"
+      {% unless is_open %}hidden{% endunless %}
+    >
+      <div class="d2c-accordion__content rte">
+        {{ content }}
+      </div>
+    </div>
+    
+  </div>
+</div>

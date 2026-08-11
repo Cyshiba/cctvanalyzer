@@ -1,0 +1,58 @@
+{%- comment -%}
+  Buy Buttons Snippet - Add to cart and dynamic checkout buttons
+  
+  Parameters:
+    - product: Product object
+    - variant: Current variant
+    - show_dynamic_checkout: Show accelerated checkout (default: true)
+    - button_style: full_width or auto
+{%- endcomment -%}
+
+{% assign show_dynamic = show_dynamic_checkout | default: true %}
+{% assign btn_style = button_style | default: 'full_width' %}
+{% assign current_variant = variant | default: product.selected_or_first_available_variant %}
+{% assign is_available = current_variant.available %}
+
+<div class="d2c-buy-buttons d2c-buy-buttons--{{ btn_style }}" data-buy-buttons>
+  
+  {%- comment -%} Add to Cart Button {%- endcomment -%}
+  <button
+    type="submit"
+    name="add"
+    class="d2c-button d2c-button--primary d2c-buy-buttons__add-to-cart"
+    data-add-to-cart
+    {% unless is_available %}disabled{% endunless %}
+    aria-disabled="{% unless is_available %}true{% endunless %}"
+  >
+    <span data-button-text>
+      {% if is_available %}
+        {{ 'cart.add_to_cart' | t }}
+      {% else %}
+        {{ 'cart.sold_out' | t }}
+      {% endif %}
+    </span>
+    <span data-button-loading style="display:none">
+      {{ 'cart.adding' | t }}
+    </span>
+    <span data-button-success style="display:none">
+      {{ 'cart.added' | t }}
+    </span>
+  </button>
+  
+  {%- comment -%} Dynamic Checkout Button {%- endcomment -%}
+  {% if show_dynamic and is_available %}
+    <div class="d2c-buy-buttons__dynamic-checkout" data-dynamic-checkout>
+      {{ form | payment_button }}
+    </div>
+  {% endif %}
+  
+  {%- comment -%} Fallback for sold out {%- endcomment -%}
+  {% unless is_available %}
+    <p class="d2c-buy-buttons__sold-out-message" data-sold-out-message>
+      {{ 'cart.sold_out' | t }}
+    </p>
+  {% endunless %}
+  
+  {%- comment -%} Accessibility status region {%- endcomment -%}
+  <div class="visually-hidden" aria-live="polite" data-button-status></div>
+</div>

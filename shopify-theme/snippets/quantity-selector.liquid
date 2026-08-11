@@ -1,0 +1,55 @@
+{%- comment -%}
+  Quantity Selector Snippet - Premium quantity input with +/- controls
+  
+  Parameters:
+    - min_quantity: Minimum allowed quantity (default: 1)
+    - max_quantity: Maximum allowed quantity
+    - step: Increment step (default: 1)
+    - value: Initial value (default: 1)
+    - class: Additional CSS classes
+{%- endcomment -%}
+
+{% assign min_qty = min_quantity | default: 1 %}
+{% assign max_qty = max_quantity | default: 10 %}
+{% assign step_qty = step | default: 1 %}
+{% assign initial_value = value | default: min_qty %}
+{% assign qty_class = class | default: '' %}
+
+<div class="d2c-quantity-selector {{ qty_class }}" data-quantity-selector>
+  <label class="visually-hidden" for="Quantity">{{ 'product.quantity' | t }}</label>
+  
+  <button
+    type="button"
+    class="d2c-quantity-selector__button d2c-quantity-selector__button--decrease"
+    data-quantity-decrease
+    aria-label="{{ 'product.decrease_quantity' | t }}"
+    {% if initial_value <= min_qty %}disabled{% endif %}
+  >
+    {% render 'icon', name: 'minus', width: 16, height: 16 %}
+  </button>
+  
+  <input
+    type="number"
+    id="Quantity"
+    name="quantity"
+    value="{{ initial_value }}"
+    min="{{ min_qty }}"
+    max="{{ max_qty }}"
+    step="{{ step_qty }}"
+    class="d2c-quantity-selector__input"
+    data-quantity-input
+    aria-label="{{ 'product.quantity' | t }}"
+    pattern="[0-9]*"
+    inputmode="numeric"
+  >
+  
+  <button
+    type="button"
+    class="d2c-quantity-selector__button d2c-quantity-selector__button--increase"
+    data-quantity-increase
+    aria-label="{{ 'product.increase_quantity' | t }}"
+    {% if initial_value >= max_qty %}disabled{% endif %}
+  >
+    {% render 'icon', name: 'plus', width: 16, height: 16 %}
+  </button>
+</div>

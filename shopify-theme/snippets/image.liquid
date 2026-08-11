@@ -1,0 +1,57 @@
+{%- comment -%}
+  Image Snippet - Reusable image rendering with performance optimizations
+  Parameters:
+    - image: Shopify image object
+    - width: Desired width (default: auto)
+    - height: Desired height (default: auto)
+    - loading: Loading strategy (eager, lazy)
+    - class: Additional CSS classes
+    - alt: Alt text override
+    - sizes: Sizes attribute for responsive images
+{%- endcomment -%}
+
+{% assign img_class = class | default: '' %}
+{% assign loading_strategy = loading | default: 'lazy' %}
+{% assign img_alt = alt | default: image.alt | default: '' %}
+
+{% if image %}
+  {% capture img_sizes %}
+    {% if sizes %}
+      {{ sizes }}
+    {% else %}
+      (min-width: 1200px) 600px, (min-width: 768px) 50vw, 100vw
+    {% endif %}
+  {% endcapture %}
+
+  <img
+    src="{{ image | image_url: width: width | default: 800 }}"
+    srcset="
+      {{ image | image_url: width: 200 }} 200w,
+      {{ image | image_url: width: 400 }} 400w,
+      {{ image | image_url: width: 600 }} 600w,
+      {{ image | image_url: width: 800 }} 800w,
+      {{ image | image_url: width: 1000 }} 1000w,
+      {{ image | image_url: width: 1200 }} 1200w,
+      {{ image | image_url: width: 1400 }} 1400w,
+      {{ image | image_url: width: 1600 }} 1600w,
+      {{ image | image_url: width: 1800 }} 1800w,
+      {{ image | image_url: width: 2000 }} 2000w
+    "
+    sizes="{{ img_sizes | strip }}"
+    alt="{{ img_alt }}"
+    loading="{{ loading_strategy }}"
+    {% if width %}width="{{ width }}"{% endif %}
+    {% if height %}height="{{ height }}"{% endif %}
+    class="d2c-image {{ img_class }}"
+    data-image-id="{{ image.id }}"
+  >
+{% elsif placeholder %}
+  <img
+    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect fill='%23f5f5f5' width='400' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='16' fill='%23999'%3EImage%3C/text%3E%3C/svg%3E"
+    alt="{{ alt | default: 'Product image' }}"
+    loading="{{ loading_strategy }}"
+    class="d2c-image d2c-image--placeholder {{ img_class }}"
+    width="{{ width | default: 400 }}"
+    height="{{ height | default: 400 }}"
+  >
+{% endif %}
